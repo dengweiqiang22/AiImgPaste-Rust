@@ -111,8 +111,11 @@ fn text_snapshot() -> Option<Option<String>> {
         return Some(None);
     };
     let wide: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|p| u16::from_le_bytes([p[0], p[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .copied()
+        .map(u16::from_le_bytes)
         .take_while(|v| *v != 0)
         .collect();
     Some(String::from_utf16(&wide).ok())
