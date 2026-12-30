@@ -1,173 +1,178 @@
-# 🖼️ AiImgPaste
+<p align="center">
+  <img src="assets/icon-128.png" width="100" alt="AiImgPaste-Rust logo">
+</p>
 
-![AutoHotkey v2](https://img.shields.io/badge/AutoHotkey-v2-blue)
-![Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
-![License](https://img.shields.io/badge/license-GPL%20v2-green)
+<h1 align="center">AiImgPaste-Rust</h1>
 
-一个用于 **Windows + AI 工具链** 的轻量级截图处理工具，专为与 Claude、Codex、Cursor 等 AI 客户端配合使用而设计。
+<p align="center">将 Windows 剪贴板中的图片，直接转换为 AI CLI 可引用的文件路径。</p>
 
-> 📸 截图 → ⌨️ 快捷键 → 🤖 AI 识别，一气呵成！
+<p align="center">
+  <img alt="Windows" src="https://img.shields.io/badge/platform-Windows-blue">
+  <img alt="Rust" src="https://img.shields.io/badge/language-Rust-orange">
+  <img alt="GPL" src="https://img.shields.io/badge/license-GPL--2.0--or--later-green">
+</p>
 
-## 💡 为什么需要这个工具？
+中文 | [English](README.en.md)
 
-在使用 AI 工具时，我们经常需要让 AI 分析截图内容。但在 Windows 环境下会遇到以下问题：
+## 为什么需要它？
 
-- 📋 **传统终端窗口**（如 PowerShell、CMD）**不支持直接粘贴图片**，只能粘贴文本
-- 📁 手动保存截图、输入路径的过程繁琐且低效
+在 Windows 上使用 WSL 中的 AI CLI（例如 Codex、Claude Code、Grok CLI）时，Windows 剪贴板里的截图不一定能直接粘贴到终端输入框。手动保存图片、转换路径再输入引用，既繁琐也容易打断工作。
 
-**AiImgPaste 解决方案：**
-- ✅ 自动将截图保存为永久文件
-- ✅ 直接粘贴出 `@文件路径` 格式，AI 工具可立即识别
-- ✅ 支持 WSL 路径转换，适配各种开发环境
-- ✅ 一键操作，无需手动处理
+AiImgPaste-Rust 是基于 [StillFlood/AiImgPaste](https://github.com/StillFlood/AiImgPaste) 的原生 Rust 重写版，专注于解决这一问题。
 
-## ✨ 核心功能
+**复制图片 → 按 `Alt + Shift + V` → 输入 WSL 图片路径。**
 
-- 🎯 **一键保存**: 剪贴板图片自动保存为 PNG 格式
-- 🔗 **智能路径**: 自动生成 `@路径` 格式，方便 AI 工具识别
-- 🐧 **WSL 兼容**: 支持 Windows 和 WSL 路径格式互转
-- 📁 **文件支持**: 除截图外，还支持从资源管理器复制的图片文件
-- ⚡ **轻量高效**: 基于 AutoHotkey v2，无额外依赖
-- ⚙️ **高度可配置**: 托盘菜单设置，支持自定义快捷键、保存路径等
-
-## 🎬 使用演示
-
-```
-1. 截屏 (Win+Shift+S) 或复制图片文件
-2. 按下快捷键 (默认: Alt+Shift+V)
-3. 自动粘贴: @C:\Users\YourName\Desktop\Screens\2024-11\20241112-143022.png
-4. AI 工具自动识别图片内容
+```text
+D:\screenshots\example.png
+                ↓
+@/mnt/d/screenshots/example.png
 ```
 
-## 🚀 快速开始
+不需要识别具体的 Agent，不修改原始剪贴板，也不自动提交输入。
 
-### 系统要求
+## 特性
 
-- Windows 10/11
-- [AutoHotkey v2](https://www.autohotkey.com/download/) (必须是 v2 版本)
+- **保留剪贴板**：专用热键输入图片路径；普通 `Ctrl + V` 仍可粘贴原图或文本。普通文本使用专用热键时执行原生粘贴。
+- **尽量复用原图**：优先使用剪贴板中已有的图片文件，其次直接保存原生 PNG/JPEG 字节；仅在只有位图格式时生成 PNG。
+- **重复粘贴不重复保存**：同一剪贴板序列且缓存文件仍存在时直接复用路径。
+- **WSL 路径转换**：默认输出 `@/mnt/<drive>/...`，也支持 Windows 路径、空格格式以及自定义前后缀。
+- **轻量后台运行**：原生 Win32 API，不依赖 AutoHotkey，不为图片路径转换启动 WSL 或 PowerShell，不轮询剪贴板。
+- **可配置存储**：自定义缓存目录、保留天数或永久保存；不删除外部原图。
+- **便携式单文件程序**：支持登录自启、隐藏托盘图标，配置与 EXE 存放位置独立。
 
-### 安装步骤
+## 快速开始
 
-1. **下载 AutoHotkey v2**
-   ```
-   https://www.autohotkey.com/download/
-   ```
+1. 在 Windows 上从 [Releases](https://github.com/dengweiqiang22/AiImgPaste-Rust/releases) 下载已发布的 `aiimgpaste.exe`，或按下文自行编译。若尚无 Release，可从源码构建。
+2. 若原 AutoHotkey 版正在运行，请先退出，避免全局热键冲突。
+3. 双击运行 `aiimgpaste.exe`。通常不需要管理员权限。
+4. 截图、复制微信图片或在资源管理器中复制图片文件，将焦点切换到 CLI 输入框，按下 `Alt + Shift + V`。
+5. 确认输入的图片引用，再由你自己发送请求。
 
-2. **克隆本仓库**
-   ```bash
-   git clone https://github.com/StillFlood/AiImgPaste.git
-   cd AiImgPaste
-   ```
+程序不会接管普通的 `Ctrl + V`。微信等应用实际提供哪些剪贴板格式取决于其版本；如果没有可复用的文件路径，会尝试其他支持的图片格式。
 
-3. **运行脚本**
-   - 右键 `AiPasteImg.ahk` → "以管理员身份运行" (推荐)
-   - 或右键 → "Compile Script" 生成 exe 文件后以管理员身份运行
+## 配置
 
-> ⚠️ **重要提示**：在某些终端（如 PowerShell）中使用时，需要**以管理员权限运行**程序，否则无法正常粘贴文本。
+首次运行后，配置文件位于：
 
-### 首次配置
-
-1. 右键托盘图标 → "设置"
-2. 配置保存目录（默认：桌面/Screens）
-3. 选择路径格式（Windows 或 WSL）
-4. 自定义快捷键和前缀
-
-## ⚙️ 配置选项
-
-| 设置项 | 默认值 | 说明 |
-|--------|--------|------|
-| 保存目录 | `Desktop\Screens` | 图片保存路径 |
-| WSL 路径 | 关闭 | 开启后输出 `/mnt/c/...` 格式 |
-| 前缀 | `@` | 路径前的标识符 |
-| 后缀 | ` ` (空格) | 路径后的自定义文本 |
-| 快捷键 | `Alt+Shift+V` | 触发热键组合 |
-| 托盘通知 | 开启 | 是否显示操作提示 |
-| 异步保存 | 开启 | 异步保存图片，快速响应 |
-| 界面语言 | 中文 | 支持中文/English（右键托盘切换） |
-
-## 🛠️ 高级功能
-
-### 快捷键格式
-
-- `!+v` = Alt + Shift + V
-- `^!p` = Ctrl + Alt + P  
-- `#+s` = Win + Shift + S
-
-### WSL 路径转换
-
-Windows 路径自动转换为 WSL 格式：
-```
-C:\Users\Name\file.png  →  /mnt/c/Users/Name/file.png
+```text
+%LOCALAPPDATA%\AiImgPaste-Rust\config.ini
 ```
 
-### 开机自启
+在 PowerShell 中打开它：
 
-右键托盘图标 → "开机自启" 可设置系统启动时自动运行。
-
-## 🔧 开发说明
-
-### 项目结构
-
-```
-AiImgPaste/
-├── AiPasteImg.ahk          # 主程序文件
-├── README.md               # 项目说明
-├── screenshots/            # 默认保存目录
-│   └── .gitkeep           # 保持目录结构
-├── .gitignore             # Git 忽略文件
-└── LICENSE                # 许可证文件
+```powershell
+notepad "$env:LOCALAPPDATA\AiImgPaste-Rust\config.ini"
 ```
 
-### 编译打包
+默认配置如下：
 
-使用 AutoHotkey v2 内置编译器：
-```ahk
-Ahk2Exe.exe /in AiPasteImg.ahk /out AiImgPaste.exe /icon sflood.ico
+```ini
+[config]
+Hotkey=Alt+Shift+V
+PasteKey=Ctrl+V
+AtPrefix=@
+AfterText=
+UseWSLPath=1
+MountRoot=/mnt
+PathStyle=auto
+SaveRoot=
+Permanent=0
+RetentionDays=7
+PerformanceLog=1
+AutoStart=0
+ShowTrayIcon=1
 ```
 
-## 🤝 兼容性
+| 配置项 | 说明 |
+| --- | --- |
+| `Hotkey` | 图片引用专用热键 |
+| `PasteKey` | 普通文本的原生粘贴快捷键 |
+| `AtPrefix` / `AfterText` | 路径前缀与单行后缀 |
+| `UseWSLPath` | `1` 使用 WSL 路径；`0` 使用 Windows 路径 |
+| `MountRoot` | WSL 盘符挂载根目录，默认 `/mnt` |
+| `PathStyle` | `auto`、`raw`、`escape`、`quote` |
+| `SaveRoot` | 图片目录，留空使用默认缓存；须为 Windows 绝对路径 |
+| `Permanent` | `1` 永久保存本工具生成的图片 |
+| `RetentionDays` | 临时文件保留天数；`0` 禁止自动清理 |
+| `PerformanceLog` | `1` 启用性能日志 |
+| `AutoStart` | `1` 启用当前 Windows 用户登录自启，默认关闭 |
+| `ShowTrayIcon` | `0` 隐藏托盘图标及普通托盘通知，默认显示 |
 
-### 测试过的 AI 工具
+例如，将它配置成无感运行的后台工具：
 
-- ✅ Claude (Anthropic)
-- ✅ Cursor
-- ✅ GitHub Copilot Chat
-- ✅ ChatGPT Web/Desktop
-- ✅ WSL 环境下的各种终端工具
+```ini
+AutoStart=1
+ShowTrayIcon=0
+```
 
-### 支持的图片格式
+修改配置后需要重新启动程序。登录启动项会记录当前 EXE 的绝对路径，移动程序后请从新位置再启动一次。启用自启时需将长期配置写入 INI，命令行覆盖不会持久化。系统的启动应用设置可能仍会阻止启动。
 
-- 📷 屏幕截图 (剪贴板)
-- 🖼️ PNG/JPG/BMP 文件
-- 📎 从资源管理器复制的图片
+### 存储与隐私
 
-## 🐛 故障排除
+- 默认缓存目录：`%LOCALAPPDATA%\AiImgPaste-Rust\images`。
+- 临时缓存默认保存 7 天，程序启动及之后每 24 小时清理过期的自有临时文件。
+- 归档文件、复用的外部文件和旧版本未标记的文件不会被自动清理。CLI 延迟读取或长期会话需要的图片，请选择永久保存。
+- 性能日志位于同一配置目录的 `performance.log`，记录耗时和失败阶段，不记录图片内容或文件路径，大小约达到 1 MiB 后轮换。
+- 本程序在本机工作，不负责把图片上传给 AI 服务；目标 CLI 如何处理引用由该 CLI 决定。
+- 旧 Rust 配置目录 `AiImgPaste-rs` 下的配置仅在新配置不存在时迁移，不移动旧图片和日志。
 
-**Q: 快捷键不起作用？**
-A: 检查是否与其他软件冲突，可在设置中修改快捷键组合。
+## 命令行
 
-**Q: 图片保存失败？**
-A: 确保保存目录有写入权限，检查磁盘空间是否充足。
+在 EXE 所在目录执行以下命令：
 
-**Q: WSL 路径不正确？**
-A: 确认在设置中已启用"使用 WSL 路径"选项。
+```powershell
+.\aiimgpaste.exe --replace
+.\aiimgpaste.exe --exit
+.\aiimgpaste.exe --help
+```
 
-**Q: 在 PowerShell 终端无法粘贴？**
-A: **需要以管理员权限运行脚本或编译后的程序**。某些终端（如 PowerShell）需要管理员权限才能接收模拟键盘输入。右键点击程序 → "以管理员身份运行"。
+`--replace` 请求现有实例退出并启动，`--exit` 只退出实例（不关闭自启）。隐藏托盘时可通过这两个参数管理程序。
 
-## 📄 许可证
+仅对本次启动指定保存目录与保留策略：
 
-本项目基于 GPL v2 许可证开源。
+```powershell
+.\aiimgpaste.exe --replace --save-dir "D:\AIImages" --storage-mode temporary --retention-days 7
+```
 
-## 🙏 致谢
+另支持 `--save-root`（目录参数的别名）、`--storage-mode permanent`、`--path-style auto|raw|escape|quote`。
 
-- [AutoHotkey](https://www.autohotkey.com/) - 强大的 Windows 自动化工具
-- 感谢所有提供反馈和建议的用户
+## 从源码构建
 
----
+需要 Windows x64、Rust MSVC 工具链，以及包含资源编译器 `rc.exe` 的 Windows SDK（可通过 Visual Studio Build Tools 安装 C++ 桌面开发组件）。
 
-<div align="center">
+```powershell
+git clone https://github.com/dengweiqiang22/AiImgPaste-Rust.git
+cd AiImgPaste-Rust
+cargo build --release --locked
+```
 
-**如果这个工具对你有帮助，请考虑给个 ⭐ Star！**
+编译完成后，程序在源码目录下的 `target\release\aiimgpaste.exe`。图标已嵌入 EXE，可将 EXE 单独复制到任意目录使用；无需跟随源码或图片资源目录。
 
-</div>
+```powershell
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
+
+## 工作原理与限制
+
+程序注册全局热键，按需读取剪贴板，优先复用图片文件或编码后的图像数据；准备好绝对路径后使用 Win32 Unicode 输入事件向前台窗口派发引用。它不覆盖剪贴板，普通文本则通过目标程序的原生粘贴实现。
+
+- 图片准备阶段设有 2 秒超时保护，并校验剪贴板序列和前台窗口。若原生剪贴板提供者阻塞，迟到的输入会被取消，但仍需等待 API 返回或重启程序。
+- CLI 必须支持对应的路径引用语法和 Unicode 输入事件。含空格路径在不同 CLI 中的解析可能不同，可调整 `PathStyle`。
+- 默认 WSL 转换适用于本地盘符的自动挂载路径；不推测 UNC、网络共享或自定义挂载位置。
+- 若目标终端以管理员权限运行，普通权限的进程可能无法模拟输入。
+- 截图工具、微信、终端和 CLI 的兼容性随版本变化；本项目目前处于 Beta 阶段。
+
+## 致谢
+
+特别感谢 [StillFlood](https://github.com/StillFlood) 创建并开源原项目 [AiImgPaste](https://github.com/StillFlood/AiImgPaste)。原作者提供了 Windows 截图与 AI 工具链之间的路径引用思路，为本次 Rust 重写奠定了基础。
+
+本项目在其 fork 基础上延续这一设计理念，并以 Rust 和原生 Windows API 重新实现，重点改善图片处理路径、剪贴板保留、WSL 交互与后台运行体验。
+
+同时感谢 Rust、windows-rs、image 等开源项目及其贡献者。
+
+## 许可证
+
+本项目沿用原项目的 GPL v2 或后续版本许可。原作者的版权声明及历史许可声明保留在 [LICENSE](LICENSE) 中；完整 GPL v2 文本见 [LICENSE-GPL-2.0.txt](LICENSE-GPL-2.0.txt)。
+
+原项目的 AutoHotkey 版本及其提交历史属于此前实现；当前 Rust 版本不需要 AutoHotkey。
